@@ -97,6 +97,12 @@ else
 fi
 awk_program="${awk_program//$'\n'/}"
 
+# Create tailscaled group
+# Note: Only the group will be changed, processes running with root user won't have restrictions
+addgroup -S tailscaled
+adduser root tailscaled
+tailscaled_gid=$(getent group tailscaled | cut -d : -f 3)
+
 # Run Tailscale
 # If exists, resolv.dnsmasq.conf pointing to the dummy dnsmasq will be mounted in place of the real resolv.conf only for tailscaled
 # This will prevent the DNS at 100.100.100.100 to call back to hassio_dns causing a loop
