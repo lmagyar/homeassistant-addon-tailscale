@@ -10,6 +10,21 @@ declare awk_program
 declare udp_port
 declare tailscaled_gid
 
+function setup_dscp() {
+  local cmd="$1"
+  local tailscaled_gid="$2"
+  local ip_version="$3"
+
+  bashio::log.info "Setting DSCP for tailscaled (${ip_version})"
+  if ${cmd} -t mangle -S OUTPUT \
+    | grep -Eq "^-A OUTPUT -m owner --gid-owner ${tailscaled_gid} -j DSCP --set-dscp \S+$"
+  then
+    bashio::log.notice "  DSCP is already set for tailscaled (${ip_version})"
+  elif ! ${cmd} -t mangle -A OUTPUT -m owner --gid-owner "${tailscaled_gid}" -j DSCP --set-dscp $(bashio::config "dscp"); then
+    bashio::log.warning "  Setting DSCP for tailscaled is unsuccessful (${ip_version})"
+  fi
+}
+
 bashio::log.info 'Starting Tailscale...'
 
 # Remove stale directories/files due to --statedir=/data/state changed in v0.9.0.1
@@ -38,36 +53,6 @@ fi
 # Use userspace networking when explicitly enabled
 if bashio::config.true "userspace_networking"; then
   options+=(--tun=userspace-networking)
-fi
-
-function setup_dscp() {
-  local cmd="$1"
-  local tailscaled_gid="$2"
-  local ip_version="$3"
-
-  bashio::log.info "Setting DSCP for tailscaled (${ip_version})"
-  if ${cmd} -t mangle -S OUTPUT \
-    | grep -Eq "^-A OUTPUT -m owner --gid-owner ${tailscaled_gid} -j DSCP --set-dscp \S+$"
-  then
-    bashio::log.notice "  DSCP is already set for tailscaled (${ip_version})"
-  elif ! ${cmd} -t mangle -A OUTPUT -m owner --gid-owner "${tailscaled_gid}" -j DSCP --set-dscp $(bashio::config "dscp"); then
-    bashio::log.warning "  Setting DSCP for tailscaled is unsuccessful (${ip_version})"
-  fi
-}
-
-# Prepare DSCP setting
-if ! bashio::config.has_value "dscp" || \
-  bashio::config.equals "dscp" 0;
-then
-  tailscaled_gid=0
-else
-  # Only the group will be changed, processes running with root user won't have restrictions
-  addgroup -S tailscaled
-  tailscaled_gid=$(getent group tailscaled | cut -d : -f 3)
-  adduser root tailscaled
-
-  setup_dscp "iptables" "${tailscaled_gid}" "IPv4"
-  setup_dscp "ip6tables" "${tailscaled_gid}" "IPv6"
 fi
 
 # If always_use_derp enabled, set TS_DEBUG_ALWAYS_USE_DERP=true
@@ -102,6 +87,14 @@ awk_program="${awk_program//$'\n'/}"
 addgroup -S tailscaled
 adduser root tailscaled
 tailscaled_gid=$(getent group tailscaled | cut -d : -f 3)
+
+# Prepare DSCP setting
+if bashio::config.has_value "dscp" && \
+  ! bashio::config.equals "dscp" 0;
+then
+  setup_dscp "iptables" "${tailscaled_gid}" "IPv4"
+  setup_dscp "ip6tables" "${tailscaled_gid}" "IPv6"
+fi
 
 # Run Tailscale
 # If exists, resolv.dnsmasq.conf pointing to the dummy dnsmasq will be mounted in place of the real resolv.conf only for tailscaled
