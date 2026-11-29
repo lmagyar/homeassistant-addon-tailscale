@@ -93,7 +93,7 @@ if bashio::config.has_value "dscp" && \
   ! bashio::config.equals "dscp" 0;
 then
   if ! is-xt-owner-supported; then
-    bashio::log.error "Due to missing kernel modul (xt_owner filter) for iptables match, can't set up DSCP configuration"
+    bashio::log.error "Due to missing kernel modul for iptables match (xt_owner filter), can't set up DSCP configuration"
   else
     setup_dscp "iptables" "${tailscaled_gid}" "IPv4"
     setup_dscp "ip6tables" "${tailscaled_gid}" "IPv6"
