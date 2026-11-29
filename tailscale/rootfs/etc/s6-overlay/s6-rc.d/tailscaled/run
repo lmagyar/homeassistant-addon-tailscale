@@ -50,7 +50,7 @@ function setup_dscp() {
     | grep -Eq "^-A OUTPUT -m owner --gid-owner ${tailscaled_gid} -j DSCP --set-dscp \S+$"
   then
     bashio::log.notice "  DSCP is already set for tailscaled (${ip_version})"
-  elif ! ${cmd} -t mangle -A OUTPUT -m owner --gid-owner ${tailscaled_gid} -j DSCP --set-dscp $(bashio::config "dscp"); then
+  elif ! ${cmd} -t mangle -A OUTPUT -m owner --gid-owner "${tailscaled_gid}" -j DSCP --set-dscp $(bashio::config "dscp"); then
     bashio::log.warning "  Setting DSCP for tailscaled is unsuccessful (${ip_version})"
   fi
 }
