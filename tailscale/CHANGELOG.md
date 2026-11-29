@@ -2,6 +2,7 @@
 
 ## vNext (forked)
 
+- Fix: s6 readiness check related routing changes do not break cert renewal
 - Release unreleased changes from community app
   - Update App base image to v21.1.0
 - Release pending changes from community app
