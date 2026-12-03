@@ -3,8 +3,6 @@
 ## vNext (forked)
 
 - Fix: s6 readiness check related routing changes do not break cert renewal
-- Release unreleased changes from community app
-  - Update App base image to v21.1.1
 - Release pending changes from community app
   - Show timestamps in app logs by default
   - Refactor subnet protection log messages
