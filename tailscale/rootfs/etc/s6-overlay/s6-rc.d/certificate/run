@@ -44,6 +44,7 @@ inotifywait --monitor "${CERTS_FOLDER}" --include='^.*?\.(crt|key)$' --event='cl
   2> >(
     awk -F $'\n' -e '{print > "/dev/fd/2"} NR==2 && index($0,"Watches established.")==1 { print "[WATCHES_ESTABLISHED]" } NR==2 { exit 0 }'
     exec 1>&2
+    # Just copy the rest after awk, use BusyBox's cat, that has smaller memory footprint than coreutils's cat
     exec busybox cat) \
 | while IFS= read -r changed
 do
