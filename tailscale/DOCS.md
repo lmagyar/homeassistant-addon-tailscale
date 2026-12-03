@@ -6,13 +6,13 @@
 
 > ## Changes compared to the community app
 > - Release pending changes from community app
+>   - Allow DNS query forwarding toward exit nodes
 >   - Handle IPv6-only tailnets
+>   - Add IPv4->IPv6 DNS proxy for IPv6-only tailnets
 >   - Properly handle S6 service readiness notifications
 >   - Recalculate subnet protection on the reapply nm-dispatcher action also
 >   - Recalculate forward to host on nm-dispatcher actions
->   - Clean up S6 service dependency graph
->   - Rename always_use_derp option to tweaks.always_use_derp - ***config is automatically updated***
->   - Make force noise 443 option configurable
+>   - Show timestamps in app logs by default
 >   - Use a 5s startup healthcheck interval
 > - Release unmerged changes from community app
 >   - Make Tailscale SSH configurable
@@ -21,7 +21,6 @@
 >   - Create persistent notification also (not just log warning) when key expiration or invalid networking DNS settings are detected
 >   - Optionally copy Tailscale Serve's certificate files to /ssl folder
 >   - Make DSCP configurable on tailscaled's network traffic
->   - Configure log format for the app to be compatible with Tailscale's format
 
 ![Warning][warning_stripe]
 
@@ -722,11 +721,9 @@ More information: [What is 100.100.100.100][tailscale_info_quad100],
    additional and queried before the DNS servers specified in Network settings
    above. This configuration is persistent, you have to execute it only once._
 
-   **Note:** _In case of an IPv6-only tailnet, Home Assistant's internal DNS
-   server can't access the IPv6 address of MagicDNS, because it is IPv4-only. In
-   this case install an IPv4 accessible DNS proxy app that can forward DNS
-   queries to MagicDNS's IPv6 address, and configure it's IPv4 address for Home
-   Assistant's internal DNS server._
+   **Note:** _In case of an IPv6-only tailnet, the app provides a DNS proxy on
+   100.100.100.100 for the IPv6-only MagicDNS, to make it accessible for
+   IPv4-only DNSs, like Home Assistant's internal DNS._
 
 **Note:** The only difference compared to the general Tailscale experience, is
 that you always have to use the fully qualified domain name instead of only the

@@ -9,13 +9,13 @@ Zero config VPN for building secure networks.
 
 > ## Changes compared to the community app
 > - Release pending changes from community app
+>   - Allow DNS query forwarding toward exit nodes
 >   - Handle IPv6-only tailnets
+>   - Add IPv4->IPv6 DNS proxy for IPv6-only tailnets
 >   - Properly handle S6 service readiness notifications
 >   - Recalculate subnet protection on the reapply nm-dispatcher action also
 >   - Recalculate forward to host on nm-dispatcher actions
->   - Clean up S6 service dependency graph
->   - Rename always_use_derp option to tweaks.always_use_derp - ***config is automatically updated***
->   - Make force noise 443 option configurable
+>   - Show timestamps in app logs by default
 >   - Use a 5s startup healthcheck interval
 > - Release unmerged changes from community app
 >   - Make Tailscale SSH configurable
@@ -24,7 +24,6 @@ Zero config VPN for building secure networks.
 >   - Create persistent notification also (not just log warning) when key expiration or invalid networking DNS settings are detected
 >   - Optionally copy Tailscale Serve's certificate files to /ssl folder
 >   - Make DSCP configurable on tailscaled's network traffic
->   - Configure log format for the app to be compatible with Tailscale's format
 
 > ## One-click migration from the community app to this fork
 > - Install the **Advanced SSH & Web Terminal** app and disable it's protection mode

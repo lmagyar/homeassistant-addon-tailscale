@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base/amd64:21.0.12
+ARG BUILD_FROM=ghcr.io/hassio-addons/base/amd64:21.1.1
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
@@ -7,20 +7,21 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Setup base
 ARG BUILD_ARCH=amd64
-ARG TAILSCALE_VERSION="v1.104.7"
-ARG HA_CLI_VERSION="6.0.0"
+ARG TAILSCALE_VERSION="v1.106.3"
+ARG HA_CLI_VERSION="6.1.1"
 RUN \
     apk add --no-cache \
         bash-completion=2.17.0-r1 \
         bind-tools=9.20.30-r0 \
         busctl=255.24-r0 \
+        coreutils=9.11-r0 \
         dnsmasq=2.92_p2-r0 \
         ethtool=7.0-r0 \
         ipcalc=1.0.3-r1 \
         iproute2=7.0.0-r0 \
         iptables=1.8.13-r0 \
-        nginx=1.30.7-r0 \
-        coreutils=9.11-r0 \
+        nginx=1.30.8-r1 \
+        socat=1.8.1.3-r0 \
         inotify-tools=4.23.9.0-r0 \
     \
     && ln -sf /sbin/xtables-nft-multi /sbin/ip6tables \
@@ -53,11 +54,8 @@ HEALTHCHECK --start-period=30s --start-interval=5s --interval=30s \
 
 # Environment variables
 ENV \
-    # S6 Overlay stage 2 hook
     S6_STAGE2_HOOK=/etc/s6-overlay/scripts/stage2_hook.sh \
-    # App log format
-    LOG_FORMAT="{TIMESTAMP} {LEVEL}: {MESSAGE}" \
-    LOG_TIMESTAMP="%Y/%m/%d %H:%M:%S"
+    LOG_FORMAT="{LEVEL}: {MESSAGE}"
 
 # Build arguments
 ARG BUILD_ARCH

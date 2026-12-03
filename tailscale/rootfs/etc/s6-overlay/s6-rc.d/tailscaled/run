@@ -10,6 +10,21 @@ declare awk_program
 declare udp_port
 declare tailscaled_gid
 
+function setup_dscp() {
+  local cmd="$1"
+  local tailscaled_gid="$2"
+  local ip_version="$3"
+
+  bashio::log.info "Setting DSCP for tailscaled (${ip_version})"
+  if ${cmd} -t mangle -S OUTPUT \
+    | grep -Eq "^-A OUTPUT -m owner --gid-owner ${tailscaled_gid} -j DSCP --set-dscp \S+$"
+  then
+    bashio::log.notice "  DSCP is already set for tailscaled (${ip_version})"
+  elif ! ${cmd} -t mangle -A OUTPUT -m owner --gid-owner "${tailscaled_gid}" -j DSCP --set-dscp $(bashio::config "dscp"); then
+    bashio::exit.nok "  Setting DSCP for tailscaled is unsuccessful (${ip_version})"
+  fi
+}
+
 bashio::log.info 'Starting Tailscale...'
 
 # Remove stale directories/files due to --statedir=/data/state changed in v0.9.0.1
@@ -40,36 +55,6 @@ if bashio::config.true "userspace_networking"; then
   options+=(--tun=userspace-networking)
 fi
 
-function setup_dscp() {
-  local cmd="$1"
-  local tailscaled_gid="$2"
-  local ip_version="$3"
-
-  bashio::log.info "Setting DSCP for tailscaled (${ip_version})"
-  if ${cmd} -t mangle -S OUTPUT \
-    | grep -Eq "^-A OUTPUT -m owner --gid-owner ${tailscaled_gid} -j DSCP --set-dscp \S+$"
-  then
-    bashio::log.notice "  DSCP is already set for tailscaled (${ip_version})"
-  elif ! ${cmd} -t mangle -A OUTPUT -m owner --gid-owner ${tailscaled_gid} -j DSCP --set-dscp $(bashio::config "dscp"); then
-    bashio::log.warning "  Setting DSCP for tailscaled is unsuccessful (${ip_version})"
-  fi
-}
-
-# Prepare DSCP setting
-if ! bashio::config.has_value "dscp" || \
-  bashio::config.equals "dscp" 0;
-then
-  tailscaled_gid=0
-else
-  # Only the group will be changed, processes running with root user won't have restrictions
-  addgroup -S tailscaled
-  tailscaled_gid=$(getent group tailscaled | cut -d : -f 3)
-  adduser root tailscaled
-
-  setup_dscp "iptables" "${tailscaled_gid}" "IPv4"
-  setup_dscp "ip6tables" "${tailscaled_gid}" "IPv6"
-fi
-
 # If always_use_derp enabled, set TS_DEBUG_ALWAYS_USE_DERP=true
 if bashio::config.true "tweaks.always_use_derp"; then
   export TS_DEBUG_ALWAYS_USE_DERP=true
@@ -87,11 +72,32 @@ if bashio::config.true 'log_suppression'; then
   bashio::log.notice \
     "Tailscale's log messages will be suppressed after 200 lines, set the app's configuration option \"log_suppression\" to \"false\" to see further logs"
   awk_program='
-    NR<=200 {print}
+    NR<=200 {sub(/^[0-9]{4}\/[0-9]{2}\/[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} /, ""); print}
     NR==201 {system("bash -c \"
       source /usr/lib/bashio/bashio.sh;
       bashio::log.notice \\\"Further Tailscale log messages are suppressed, set the app'"'"'s configuration option \\\\\\\"log_suppression\\\\\\\" to \\\\\\\"false\\\\\\\" to see further logs\\\" \" ")}'
-  awk_program="${awk_program//$'\n'/}"
+else
+  awk_program='
+    {sub(/^[0-9]{4}\/[0-9]{2}\/[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} /, ""); print}'
+fi
+awk_program="${awk_program//$'\n'/}"
+
+# Create tailscaled group
+# Note: Only the group will be changed, processes running with root user won't have restrictions
+addgroup -S tailscaled
+adduser root tailscaled
+tailscaled_gid=$(getent group tailscaled | cut -d : -f 3)
+
+# Prepare DSCP setting
+if bashio::config.has_value "dscp" && \
+  ! bashio::config.equals "dscp" 0;
+then
+  if ! is-xt-owner-supported; then
+    bashio::log.error "Due to missing kernel modul for iptables match (xt_owner filter), can't set up DSCP configuration"
+  else
+    setup_dscp "iptables" "${tailscaled_gid}" "IPv4"
+    setup_dscp "ip6tables" "${tailscaled_gid}" "IPv6"
+  fi
 fi
 
 # Run Tailscale
@@ -99,23 +105,13 @@ fi
 # This will prevent the DNS at 100.100.100.100 to call back to hassio_dns causing a loop
 if ! bashio::fs.file_exists "/etc/resolv.for-tailscaled.conf"; then
   # Running the regular way, no resolv.conf replacement
-  if bashio::config.false 'log_suppression' ; then
-    exec s6-notifyoncheck -d -s 500 -w 500 -n 0 \
-      s6-setuidgid 0:${tailscaled_gid} /opt/tailscaled "${options[@]}"
-  else
-    exec s6-notifyoncheck -d -s 500 -w 500 -n 0 \
-      s6-setuidgid 0:${tailscaled_gid} /opt/tailscaled "${options[@]}" \
-        2> >(awk -F $'\n' -e "${awk_program}")
-  fi
+  exec s6-notifyoncheck -d -s 500 -w 500 -n 0 \
+    s6-setuidgid 0:${tailscaled_gid} /opt/tailscaled "${options[@]}" \
+      2> >(awk -F $'\n' -e "${awk_program}")
 else
   # Using fake resolv.conf
   bashio::log.info "Using dnsmasq as upstream DNS server for tailscaled"
-  if bashio::config.false 'log_suppression' ; then
-    exec s6-notifyoncheck -d -s 500 -w 500 -n 0 \
-      unshare -m bash -c "mount --bind /etc/resolv.for-tailscaled.conf /etc/resolv.conf; exec s6-setuidgid 0:${tailscaled_gid} /opt/tailscaled $(printf "\"%s\" " "${options[@]}")"
-  else
-    exec s6-notifyoncheck -d -s 500 -w 500 -n 0 \
-      unshare -m bash -c "mount --bind /etc/resolv.for-tailscaled.conf /etc/resolv.conf; exec s6-setuidgid 0:${tailscaled_gid} /opt/tailscaled $(printf "\"%s\" " "${options[@]}")" \
-        2> >(awk -F $'\n' -e "${awk_program}")
-  fi
+  exec s6-notifyoncheck -d -s 500 -w 500 -n 0 \
+    unshare -m bash -c "mount --bind /etc/resolv.for-tailscaled.conf /etc/resolv.conf; exec s6-setuidgid 0:${tailscaled_gid} /opt/tailscaled $(printf "\"%s\" " "${options[@]}")" \
+      2> >(awk -F $'\n' -e "${awk_program}")
 fi
