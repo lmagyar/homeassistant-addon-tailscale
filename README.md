@@ -11,14 +11,10 @@ Zero config VPN for building secure networks.
 > - Release pending changes from community app
 >   - Handle IPv6-only tailnets
 >   - Add IPv4->IPv6 DNS proxy for IPv6-only tailnets
->   - Rename always_use_derp option to tweaks.always_use_derp - ***config is automatically updated***
->   - Make force noise 443 option configurable
 >   - Properly handle S6 service readiness notifications
 >   - Recalculate subnet protection on the reapply nm-dispatcher action also
 >   - Recalculate forward to host on nm-dispatcher actions
->   - Clean up S6 service dependency graph
 >   - Show timestamps in app logs by default
->   - Refactor subnet protection log messages
 >   - Use a 5s startup healthcheck interval
 > - Release unmerged changes from community app
 >   - Make Tailscale SSH configurable
