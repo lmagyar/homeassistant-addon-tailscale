@@ -8,7 +8,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # Setup base
 ARG BUILD_ARCH=amd64
 ARG TAILSCALE_VERSION="v1.106.3"
-ARG HA_CLI_VERSION="6.1.0"
+ARG HA_CLI_VERSION="6.1.1"
 RUN \
     apk add --no-cache \
         bash-completion=2.17.0-r1 \
