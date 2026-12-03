@@ -9,6 +9,7 @@ Zero config VPN for building secure networks.
 
 > ## Changes compared to the community app
 > - Release pending changes from community app
+>   - Allow DNS query forwarding toward exit nodes
 >   - Handle IPv6-only tailnets
 >   - Add IPv4->IPv6 DNS proxy for IPv6-only tailnets
 >   - Properly handle S6 service readiness notifications

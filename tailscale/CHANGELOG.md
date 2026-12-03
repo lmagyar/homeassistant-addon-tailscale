@@ -5,10 +5,11 @@
 - Merge released changes from community app
   - Update tailscale/tailscale to v1.106.3
   - Update App base image to v21.1.1
-- Release pending changes from community app
-  - Show timestamps in app logs by default
   - Refactor subnet protection log messages
+- Release pending changes from community app
+  - Allow DNS query forwarding toward exit nodes
   - Add IPv4->IPv6 DNS proxy for IPv6-only tailnets
+  - Show timestamps in app logs by default
 - Fork specific changes
   - Update home-assistant/cli to v6.1.1
 
