@@ -1,5 +1,10 @@
 # Changelog
 
+## vNext (forked)
+
+- Merge released changes from community app
+  - Update tailscale/tailscale to v1.106.4
+
 ## 0.31.0.1 (forked)
 
 - Merge released changes from community app
