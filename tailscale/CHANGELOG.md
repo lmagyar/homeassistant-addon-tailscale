@@ -1,5 +1,10 @@
 # Changelog
 
+## vNext (forked)
+
+- Release pending changes from community app
+  - Allow remote backend targets for Tailscale Services ([@arduoi](https://github.com/arduoi))
+
 ## 0.31.1.0 (forked)
 
 - Merge released changes from community app

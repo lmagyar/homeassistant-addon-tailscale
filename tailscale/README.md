@@ -9,6 +9,7 @@ Zero config VPN for building secure networks.
 > ## Changes compared to the community app
 > - Release pending changes from community app
 >   - Add IPv4->IPv6 DNS proxy for IPv6-only tailnets
+>   - Allow remote backend targets for Tailscale Services (([@arduoi](https://github.com/arduoi)))
 >   - Properly handle S6 service readiness notifications
 >   - Recalculate subnet protection on the reapply nm-dispatcher action also
 >   - Recalculate forward to host on nm-dispatcher actions
