@@ -84,8 +84,12 @@ awk_program="${awk_program//$'\n'/}"
 
 # Create tailscaled group
 # Note: Only the group will be changed, processes running with root user won't have restrictions
-addgroup -S tailscaled
-adduser root tailscaled
+if ! getent group tailscaled >/dev/null; then
+  addgroup -S tailscaled
+fi
+if ! id -Gn root | tr ' ' '\n' | grep -qx tailscaled; then
+  adduser root tailscaled
+fi
 tailscaled_gid=$(getent group tailscaled | cut -d : -f 3)
 
 # Prepare DSCP setting
@@ -106,7 +110,7 @@ fi
 if ! bashio::fs.file_exists "/etc/resolv.for-tailscaled.conf"; then
   # Running the regular way, no resolv.conf replacement
   exec s6-notifyoncheck -d -s 500 -w 500 -n 0 \
-    s6-setuidgid 0:${tailscaled_gid} /opt/tailscaled "${options[@]}" \
+    s6-setuidgid "0:${tailscaled_gid}" /opt/tailscaled "${options[@]}" \
       2> >(awk -F $'\n' -e "${awk_program}")
 else
   # Using fake resolv.conf
