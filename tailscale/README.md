@@ -7,12 +7,15 @@ Zero config VPN for building secure networks.
 > This is a **fork** of the [community app][community_app]!
 
 > ## Changes compared to the community app
-> - Release pending changes from community app
->   - Add IPv4->IPv6 DNS proxy for IPv6-only tailnets
+> - Release unreleased changes from community app
 >   - Allow remote backend targets for Tailscale Services (([@arduoi](https://github.com/arduoi)))
+>   - Allow DNS query forwarding toward exit nodes
+>   - Handle IPv6-only tailnets
 >   - Properly handle S6 service readiness notifications
 >   - Recalculate subnet protection on the reapply nm-dispatcher action also
 >   - Recalculate forward to host on nm-dispatcher actions
+> - Release pending changes from community app
+>   - Add IPv4->IPv6 DNS proxy for IPv6-only tailnets
 >   - Show timestamps in app logs by default
 >   - Use a 5s startup healthcheck interval
 > - Release unmerged changes from community app
