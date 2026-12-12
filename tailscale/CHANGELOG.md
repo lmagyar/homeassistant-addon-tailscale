@@ -1,6 +1,6 @@
 # Changelog
 
-## vNext (forked)
+## 0.32.0.1 (forked)
 
 - Release unreleased changes from community app
   - Log only warning for missing xt-owner filter in case of ingress proxy
