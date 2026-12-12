@@ -8,14 +8,14 @@
 # Install tailscale_ssh.packages: try install, warn and continue on failure
 if bashio::config.has_value 'tailscale_ssh.packages'; then
   if ! apk update; then
-    bashio::log.error \
+    log-error-with-banner \
       'Failed updating the Alpine package indexes, is the network up?'
-    bashio::log.error \
+    log-error-with-banner \
       'Skipping installation of custom packages so access stays available.'
   else
     for package in $(bashio::config 'tailscale_ssh.packages'); do
       if ! apk add --no-cache "$package"; then
-        bashio::log.error "Failed installing package ${package}"
+        log-error-with-banner "Failed installing package ${package}"
       fi
     done
   fi
@@ -25,16 +25,16 @@ fi
 if bashio::config.has_value 'tailscale_ssh.init_commands'; then
   # Use bashio::config to properly iterate over the array, preserving multi-line commands
   if ! length=$(bashio::config 'tailscale_ssh.init_commands | length'); then
-    bashio::log.error \
+    log-error-with-banner \
       'Failed to get tailscale_ssh.init_commands array length'
-    bashio::log.error \
+    log-error-with-banner \
       'Skipping execution of init commands so access stays available.'
   else
     for ((i = 0; i < length; i++)); do
       if ! cmd=$(bashio::config "tailscale_ssh.init_commands[${i}]"); then
-        bashio::log.error "Failed to get init command at index ${i}"
+        log-error-with-banner "Failed to get init command at index ${i}"
       elif ! eval "${cmd}"; then
-        bashio::log.error "Failed executing init command: ${cmd}"
+        log-error-with-banner "Failed executing init command: ${cmd}"
       fi
     done
   fi
