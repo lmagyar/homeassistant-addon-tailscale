@@ -1,6 +1,6 @@
 # Changelog
 
-## vNext (forked)
+## 0.32.0.2 (forked)
 
 - Fix: use ipcalc for IPv6 address validation
 
