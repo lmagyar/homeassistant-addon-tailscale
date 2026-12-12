@@ -2,9 +2,10 @@
 
 ## vNext (forked)
 
+- Release unreleased changes from community app
+  - Log only warning for missing xt-owner filter in case of ingress proxy
 - Release pending changes from community app
   - Display error banner after non-fatal startup errors (misconfigured dns, exit node and services targets also)
-  - Log only warning for missing xt-owner filter in case of ingress proxy
 
 ## 0.32.0.0 (forked)
 
