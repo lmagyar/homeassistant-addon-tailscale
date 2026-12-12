@@ -1,6 +1,6 @@
 # Changelog
 
-## vNext (forked)
+## 0.32.0.0 (forked)
 
 - Fix cache invalidation and race condition related issues identified by AI reviews in MagicDNS proxies and forwarding services
 - Release unreleased changes from community app
