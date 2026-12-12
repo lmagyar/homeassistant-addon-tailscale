@@ -18,6 +18,7 @@ Zero config VPN for building secure networks.
 >   - Recalculate subnet protection on the reapply nm-dispatcher action also
 >   - Recalculate forward to host on nm-dispatcher actions
 > - Release pending changes from community app
+>   - Display error banner after non-fatal startup errors (misconfigured dns, exit node and services targets also)
 >   - Show timestamps in app logs by default
 >   - Use a 5s startup healthcheck interval
 > - Release unmerged changes from community app
