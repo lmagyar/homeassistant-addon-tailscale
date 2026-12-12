@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.0.1 (forked)
+
+- Release unreleased changes from community app
+  - Log only warning for missing xt-owner filter in case of ingress proxy
+- Release pending changes from community app
+  - Display error banner after non-fatal startup errors (misconfigured dns, exit node and services targets also)
+
 ## 0.32.0.0 (forked)
 
 - Fix cache invalidation and race condition related issues identified by AI reviews in MagicDNS proxies and forwarding services

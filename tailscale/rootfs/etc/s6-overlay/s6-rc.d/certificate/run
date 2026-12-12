@@ -16,9 +16,11 @@ declare cp_log
 if ! /opt/tailscale status --self=true --peers=false --json \
   | jq -rce '.Self.CapMap | has("https")' > /dev/null;
 then
-  bashio::exit.nok \
-    "Tailscale's HTTPS support is disabled." \
+  bashio::log.fatal \
+    "Tailscale's HTTPS support is disabled."
+  bashio::log.fatal \
     "Please check your configuration based on the app's documentation under \"Option: share_homeassistant\"."
+  bashio::exit.nok
 fi
 
 domain=$(/opt/tailscale status --self=true --peers=false --json | jq -rc ".CertDomains[0]")
@@ -60,9 +62,9 @@ do
       if ! cp_log=$(cp --force --update=older --preserve=mode,timestamps --verbose \
           "${CERTS_FOLDER}/${domain}.crt" "/ssl/${certfile}");
       then
-        bashio::log.error "Unable to copy certificate file '${CERTS_FOLDER}/${domain}.crt' to '/ssl/${certfile}'"
-        bashio::log.error "${cp_log}"
-        bashio::log.error "Check configuration and restart app"
+        log-error-with-banner "Unable to copy certificate file '${CERTS_FOLDER}/${domain}.crt' to '/ssl/${certfile}'"
+        log-error-with-banner "${cp_log}"
+        log-error-with-banner "Check configuration and restart app"
       elif (( ${#cp_log} != 0 )) && [[ "${cp_log:0:7}" != "skipped" ]]; then
         bashio::log.info "Updated certificate file '${domain}.crt' to '/ssl/${certfile}'"
       fi
@@ -71,9 +73,9 @@ do
       if ! cp_log=$(cp --force --update=older --preserve=mode,timestamps --verbose \
           "${CERTS_FOLDER}/${domain}.key" "/ssl/${keyfile}");
       then
-        bashio::log.error "Unable to copy key file '${CERTS_FOLDER}/${domain}.key' to '/ssl/${keyfile}'"
-        bashio::log.error "${cp_log}"
-        bashio::log.error "Check configuration and restart app"
+        log-error-with-banner "Unable to copy key file '${CERTS_FOLDER}/${domain}.key' to '/ssl/${keyfile}'"
+        log-error-with-banner "${cp_log}"
+        log-error-with-banner "Check configuration and restart app"
       elif (( ${#cp_log} != 0 )) && [[ "${cp_log:0:7}" != "skipped" ]]; then
         bashio::log.info "Updated key file '${domain}.key' to '/ssl/${keyfile}'"
       fi
