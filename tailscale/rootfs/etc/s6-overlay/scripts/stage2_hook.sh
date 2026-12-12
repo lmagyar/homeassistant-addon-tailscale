@@ -207,9 +207,12 @@ for dns in $(bashio::dns.locals); do
 done
 if bashio::var.true "${invalid_dns_config}"; then
     log-error-with-banner \
+        "Please check your configuration based on the app's documentation under the \"DNS\" section"
+
+    log-error-with-banner \
         "Due to invalid networking DNS configuration, userspace_networking option will be enabled to disable MagicDNS"
     log-error-with-banner \
-        "Please check your configuration based on the app's documentation under the \"DNS\" section"
+        "Refresh Home Assistant's UI (web page) to reflect the configuration change!" \
     log-error-with-banner \
         "After the issue is fixed you can disable userspace_networking option again and restart the app"
 
@@ -218,11 +221,11 @@ if bashio::var.true "${invalid_dns_config}"; then
         title "Tailscale App" \
         message "$(printf "%s\n\n" \
             "${messages[@]}" \
+            "Please check your configuration based on the app's documentation under the \"DNS\" section." \
             "Due to invalid networking DNS configuration, \`userspace_networking\` option will be enabled to disable MagicDNS." \
             "**Refresh Home Assistant's UI (web page) to reflect the configuration change!**" \
-            "Please check your configuration based on the app's documentation under the \"DNS\" section." \
             "After the issue is fixed you can disable \`userspace_networking\` option again and restart the app.")")
-    if ! api.core POST services/persistent_notification/create "${attributes}" -w > /dev/null; then
+    if ! api.core POST services/persistent_notification/create "${attributes}" > /dev/null; then
         log-error-with-banner \
             "Failed to create persistent notification"
     fi
