@@ -19,6 +19,7 @@ Zero config VPN for building secure networks.
 >   - Recalculate forward to host on nm-dispatcher actions
 > - Release pending changes from community app
 >   - Display error banner after non-fatal startup errors (misconfigured dns, exit node and services targets also)
+>   - Log only warning for missing xt-owner filter in case of ingress proxy
 >   - Show timestamps in app logs by default
 >   - Use a 5s startup healthcheck interval
 > - Release unmerged changes from community app
