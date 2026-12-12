@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.0.0 (forked)
+
+- Fix cache invalidation and race condition related issues identified by AI reviews in MagicDNS proxies and forwarding services
+- Release unreleased changes from community app
+  - Update tailscale/tailscale to v1.106.5
+
 ## 0.31.1.1 (forked)
 
 - Release pending changes from community app

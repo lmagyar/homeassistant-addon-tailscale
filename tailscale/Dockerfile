@@ -7,7 +7,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Setup base
 ARG BUILD_ARCH=amd64
-ARG TAILSCALE_VERSION="v1.106.4"
+ARG TAILSCALE_VERSION="v1.106.5"
 ARG HA_CLI_VERSION="6.1.1"
 RUN \
     apk add --no-cache \
@@ -20,7 +20,7 @@ RUN \
         ipcalc=1.0.3-r1 \
         iproute2=7.0.0-r0 \
         iptables=1.8.13-r0 \
-        nginx=1.30.8-r1 \
+        nginx=1.30.9-r0 \
         socat=1.8.1.3-r0 \
         inotify-tools=4.23.9.0-r0 \
     \

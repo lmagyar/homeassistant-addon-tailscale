@@ -111,6 +111,7 @@ magicdns-ingress-proxy-forwarding setup forwarding "${dnsmasq_ingress_port}"
 magicdns-ingress-proxy-forwarding remove drop
 
 # For readiness check
+# The shellcheck is false alarm
 # shellcheck disable=SC2054
 options+=(--host-record=readiness.ingress.tailscale.app,127.0.0.1,::1,0)
 
