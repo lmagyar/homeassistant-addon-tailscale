@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.0.2 (forked)
+
+- Fix: use ipcalc for IPv6 address validation
+
 ## 0.32.0.1 (forked)
 
 - Release unreleased changes from community app
