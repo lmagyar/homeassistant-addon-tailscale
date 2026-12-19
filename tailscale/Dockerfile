@@ -11,7 +11,7 @@ ARG TAILSCALE_VERSION="v1.106.6"
 ARG HA_CLI_VERSION="6.1.1"
 RUN \
     apk add --no-cache \
-        bash-completion=2.17.0-r1 \
+        bash-completion=2.18.0-r0 \
         bind-tools=9.20.30-r1 \
         busctl=255.24-r2 \
         coreutils=9.11-r3 \
