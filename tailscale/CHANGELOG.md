@@ -1,5 +1,10 @@
 # Changelog
 
+## vNext (forked)
+
+- Merge released changes from community app
+  - Update App base image to v22 (bump Alpine to v3.25)
+
 ## 0.32.1.0 (forked)
 
 - Merge released changes from community app
