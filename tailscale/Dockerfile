@@ -12,7 +12,7 @@ ARG HA_CLI_VERSION="6.1.1"
 RUN \
     apk add --no-cache \
         bash-completion=2.17.0-r1 \
-        bind-tools=9.20.30-r0 \
+        bind-tools=9.20.30-r1 \
         busctl=255.24-r0 \
         coreutils=9.11-r0 \
         dnsmasq=2.92_p2-r0 \
