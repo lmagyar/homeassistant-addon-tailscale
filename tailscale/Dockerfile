@@ -22,7 +22,7 @@ RUN \
         iptables=1.8.13-r0 \
         nginx=1.30.9-r0 \
         socat=1.8.1.3-r1 \
-        inotify-tools=4.23.9.0-r0 \
+        inotify-tools=4.25.9.0-r0 \
     \
     && ln -sf /sbin/xtables-nft-multi /sbin/ip6tables \
     && ln -sf /sbin/xtables-nft-multi /sbin/iptables \
