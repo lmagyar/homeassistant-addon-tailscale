@@ -1,6 +1,6 @@
 # Changelog
 
-## vNext (forked)
+## 0.32.2.0 (forked)
 
 - Merge released changes from community app
   - Skip link-local addresses when setting up forwarding
