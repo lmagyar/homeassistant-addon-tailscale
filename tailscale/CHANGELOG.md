@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.32.2.0 (forked)
+
+- Merge released changes from community app
+  - Skip link-local addresses when setting up forwarding
+  - Fix link-local filter for subnet protection
+  - Update App base image to v22 (bump Alpine to v3.25)
+- Fork specific changes
+  - Update home-assistant/cli to v6.2.0
+
 ## 0.32.1.0 (forked)
 
 - Merge released changes from community app
