@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.2.1 (forked)
+
+- Fork specific changes
+  - Forward Tailscale SSH command arguments ([@raypappa](https://github.com/raypappa))
+
 ## 0.32.2.0 (forked)
 
 - Merge released changes from community app
