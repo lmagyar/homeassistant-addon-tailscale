@@ -182,7 +182,7 @@ if ! bashio::repositories \
   | grep -q "${to:0:8}"
 then
   bashio::log.info "Installing app repository ${to_repository} of app ${to}..."
-  bashio::repository.add "${to_repository}" | sed -e "/^$/d"
+  bashio::repository.add "${to_repository}" | sed "/^$/d"
 else
   bashio::log.info "App repository ${to_repository} of app ${to} is already installed"
 fi
@@ -196,14 +196,14 @@ to_name=$(bashio::app.name "${to}")
 to_installed="$(bashio::app.installed "${to}")"
 if bashio::var.false "${to_installed}"; then
   bashio::log.info "Installing app ${to} (${to_name})..."
-  bashio::app.install "${to}" | sed -e "/^$/d"
+  bashio::app.install "${to}" | sed "/^$/d"
 else
   to_state="$(bashio::app.state "${to}")"
   if bashio::var.equals "${to_state}" "started" \
     || bashio::var.equals "${to_state}" "startup"
   then
     bashio::log.info "Stopping app ${to} (${to_name})..."
-    bashio::app.stop "${to}" | sed -e "/^$/d"
+    bashio::app.stop "${to}" | sed "/^$/d"
   fi
   bashio::log.info "Backing up app ${to} (${to_name})..."
   if ! response="$(bashio::backup.new_partial "$(bashio::var.json \
@@ -220,11 +220,11 @@ else
     fi
     bashio::exit.nok "Backup job has failed"
   fi
-  bashio::apps.reload | sed -e "/^$/d"
+  bashio::apps.reload | sed "/^$/d"
   update_available=$(bashio::app.update_available "${to}")
   if bashio::var.true "${update_available}"; then
     bashio::log.info "Updating app ${to} (${to_name}) to the latest version..."
-    bashio::app.update "${to}" | sed -e "/^$/d"
+    bashio::app.update "${to}" | sed "/^$/d"
   fi
 fi
 
@@ -237,31 +237,31 @@ if bashio::var.equals "${from_state}" "started" \
   || bashio::var.equals "${from_state}" "startup"
 then
   bashio::log.info "Stopping app ${from} (${from_name})..."
-  bashio::app.stop "${from}" | sed -e "/^$/d"
+  bashio::app.stop "${from}" | sed "/^$/d"
 fi
 
 from_boot=$(bashio::app.boot "${from}")
 if ! bashio::var.equals "${from_boot}" "manual"; then
   bashio::log.info "Disabling start on boot for app ${from} (${from_name})..."
-  bashio::app.boot "${from}" "manual" | sed -e "/^$/d"
+  bashio::app.boot "${from}" "manual" | sed "/^$/d"
 fi
 
 from_watchdog=$(bashio::app.watchdog "${from}")
 if bashio::var.true "${from_watchdog}"; then
   bashio::log.info "Disabling watchdog for app ${from} (${from_name})..."
-  bashio::app.watchdog "${from}" "false" | sed -e "/^$/d"
+  bashio::app.watchdog "${from}" "false" | sed "/^$/d"
 fi
 
 from_auto_update=$(bashio::app.auto_update "${from}")
 if bashio::var.true "${from_auto_update}"; then
   bashio::log.info "Disabling auto update for app ${from} (${from_name})..."
-  bashio::app.auto_update "${from}" "false" | sed -e "/^$/d"
+  bashio::app.auto_update "${from}" "false" | sed "/^$/d"
 fi
 
 from_ingress_panel=$(bashio::app.ingress_panel "${from}")
 if bashio::var.true "${from_ingress_panel}"; then
   bashio::log.info "Removing from the sidebar the app ${from} (${from_name})..."
-  bashio::app.ingress_panel "${from}" "false" | sed -e "/^$/d"
+  bashio::app.ingress_panel "${from}" "false" | sed "/^$/d"
 fi
 
 from_options=$(bashio::app.options "${from}")
@@ -310,14 +310,14 @@ fi
 to_options=$(bashio::app.options "${to}")
 merged_options=$(merge_options merged_options to_options)
 
-bashio::app.options "${to}" "${merged_options}" | sed -e "/^$/d"
+bashio::app.options "${to}" "${merged_options}" | sed "/^$/d"
 
 bashio::log.info "Copying app network settings from ${from} (${from_name}) to ${to} (${to_name})..."
-bashio::app.network "${to}" "${from_network}" | sed -e "/^$/d"
+bashio::app.network "${to}" "${from_network}" | sed "/^$/d"
 
 bashio::log.info "Copying app audio settings from ${from} (${from_name}) to ${to} (${to_name})..."
-bashio::app.audio_input "${to}" "${from_audio_input}" | sed -e "/^$/d"
-bashio::app.audio_output "${to}" "${from_audio_output}" | sed -e "/^$/d"
+bashio::app.audio_input "${to}" "${from_audio_input}" | sed "/^$/d"
+bashio::app.audio_output "${to}" "${from_audio_output}" | sed "/^$/d"
 
 ################################################################################
 # Copy app data
@@ -353,7 +353,7 @@ if bashio::var.has_value "${dns_ipv4}"; then
       # we have to send the whole config
       bashio::network.ipv4 "${interface}" "$(bashio::network.ipv4 "${interface}" \
         | jq -ercM "{address, nameservers, gateway} | del(.nameservers[.nameservers | index(\"${dns_ipv4}\")])")" \
-      | sed -e "/^$/d"
+      | sed "/^$/d"
     fi
   done
 fi
@@ -373,7 +373,7 @@ if bashio::var.has_value "${dns_ipv6}"; then
       # we have to send the whole config
       bashio::network.ipv6 "${interface}" "$(bashio::network.ipv6 "${interface}" \
         | jq -ercM "{address, nameservers, gateway} | del(.nameservers[.nameservers | index(\"${dns_ipv6}\")])")" \
-      | sed -e "/^$/d"
+      | sed "/^$/d"
     fi
   done
 fi
@@ -389,7 +389,7 @@ if ! bashio::var.equals "${from_boot}" "${to_boot}"; then
   else
     bashio::log.info "Enabling start on boot for app ${to} (${to_name})..."
   fi
-  bashio::app.boot "${to}" "${from_boot}" | sed -e "/^$/d"
+  bashio::app.boot "${to}" "${from_boot}" | sed "/^$/d"
 fi
 
 to_watchdog=$(bashio::app.watchdog "${to}")
@@ -399,7 +399,7 @@ if ! bashio::var.equals "${from_watchdog}" "${to_watchdog}"; then
   else
     bashio::log.info "Enabling watchdog for app ${to} (${to_name})..."
   fi
-  bashio::app.watchdog "${to}" "${from_watchdog}" | sed -e "/^$/d"
+  bashio::app.watchdog "${to}" "${from_watchdog}" | sed "/^$/d"
 fi
 
 to_auto_update=$(bashio::app.auto_update "${to}")
@@ -409,7 +409,7 @@ if ! bashio::var.equals "${from_auto_update}" "${to_auto_update}"; then
   else
     bashio::log.info "Enabling auto update for app ${to} (${to_name})..."
   fi
-  bashio::app.auto_update "${to}" "${from_auto_update}" | sed -e "/^$/d"
+  bashio::app.auto_update "${to}" "${from_auto_update}" | sed "/^$/d"
 fi
 
 to_ingress_panel=$(bashio::app.ingress_panel "${to}")
@@ -419,12 +419,12 @@ if ! bashio::var.equals "${from_ingress_panel}" "${to_ingress_panel}"; then
   else
     bashio::log.info "Adding to the sidebar the app ${to} (${to_name})..."
   fi
-  bashio::app.ingress_panel "${to}" "${from_ingress_panel}" | sed -e "/^$/d"
+  bashio::app.ingress_panel "${to}" "${from_ingress_panel}" | sed "/^$/d"
 fi
 
 if bashio::var.equals "${from_state}" "started"; then
   bashio::log.info "Starting app ${to} (${to_name})..."
-  bashio::app.start "${to}" | sed -e "/^$/d"
+  bashio::app.start "${to}" | sed "/^$/d"
   # There is a bug in Supervisor, in case the app fails to start up and gets into "error" state, Supervisor returns OK
   # So we have to check the state directly
   bashio::cache.flush_all
