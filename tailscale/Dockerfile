@@ -42,7 +42,7 @@ RUN \
     && chmod a+x /usr/bin/ha \
     \
     && ha completion bash > /usr/share/bash-completion/completions/ha \
-    && sed -i -e '1s#/bin/sh#/usr/bin/with-contenv-merge-bash#' /etc/passwd \
+    && sed -i '1s#/bin/sh#/usr/bin/with-contenv-merge-bash#' /etc/passwd \
     && rm -f -r \
         /etc/motd
 
