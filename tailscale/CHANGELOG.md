@@ -1,6 +1,6 @@
 # Changelog
 
-## vNext (forked)
+## 0.32.3.0 (forked)
 
 - Merge released changes from community app
   - Temporary workaround for missing owner filter for tailscaled on ingress DNS proxy's inward OUTPUT chain, until HA OS 19.0 is released
