@@ -22,7 +22,7 @@ function remove_dscp() {
   for variables in $( \
     ${cmd} -t mangle -S OUTPUT \
     | { grep -E "^-A OUTPUT -m owner --gid-owner \S+ -j DSCP --set-dscp \S+$" || true ;} \
-    | sed -nr 's/^.*?--gid-owner\s(\S+).*?--set-dscp\s(\S+)$/\1|\2/p')
+    | sed -nE 's/^.*?--gid-owner\s(\S+).*?--set-dscp\s(\S+)$/\1|\2/p')
   do
     IFS='|' read -r tailscaled_gid dscp <<< "${variables}"
     bashio::log.info "Removing DSCP setting for tailscaled (${ip_version})"

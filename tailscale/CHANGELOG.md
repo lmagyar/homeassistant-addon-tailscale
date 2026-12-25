@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.3.0 (forked)
+
+- Merge released changes from community app
+  - Temporary workaround for missing owner filter for tailscaled on ingress DNS proxy's inward OUTPUT chain, until HA OS 19.0 is released
+  - Specify HA OS 19.0 as requirement in owner filter related error messages
+  - Use awk for log filtering instead of sed
+
 ## 0.32.2.1 (forked)
 
 - Fork specific changes
