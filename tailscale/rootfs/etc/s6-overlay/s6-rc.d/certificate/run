@@ -44,7 +44,7 @@ fi
 #   and it updates the files on the first usage of the service also
 inotifywait --monitor "${CERTS_FOLDER}" --include='^.*?\.(crt|key)$' --event='close_write,moved_to' --format '%f' \
   2> >(
-    awk -F $'\n' -e '{print > "/dev/fd/2"} NR==2 && index($0,"Watches established.")==1 { print "[WATCHES_ESTABLISHED]" } NR==2 { exit 0 }'
+    awk '{print > "/dev/fd/2"} NR==2 && index($0,"Watches established.")==1 { print "[WATCHES_ESTABLISHED]" } NR==2 { exit 0 }'
     exec 1>&2
     # Just copy the rest after awk, use BusyBox's cat, that has smaller memory footprint than coreutils's cat
     exec busybox cat) \
