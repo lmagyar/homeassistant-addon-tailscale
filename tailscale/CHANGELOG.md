@@ -1,5 +1,10 @@
 # Changelog
 
+## vNext (forked)
+
+- Merge released changes from community app
+  - Use single log-formatter service for multiple services
+
 ## 0.32.3.0 (forked)
 
 - Merge released changes from community app
