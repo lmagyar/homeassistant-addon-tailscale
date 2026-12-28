@@ -213,11 +213,11 @@ fi
 # Warn about disabled watchdog
 if bashio::var.false "$(bashio::app.watchdog)"; then
   bashio::log.warning \
-    "The app's watchdog is disabled"
+    "The app's Watchdog is disabled"
   bashio::log.warning \
     "Consider enabling Watchdog on the app's Info tab"
   bashio::log.warning \
-    "Please check your configuration based on the app's documentation under the \"Configuration\" section."
+    "Please check your configuration based on the app's documentation under the \"Configuration\" section"
 
   # Create persistent notification also, but only once
   if ! bashio::fs.file_exists "/data/watchdog_notification_is_done"; then
