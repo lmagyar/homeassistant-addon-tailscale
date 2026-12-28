@@ -315,6 +315,15 @@ if bashio::var.true "${invalid_services_config}"; then
     mv /etc/s6-overlay/s6-rc.d/share-homeassistant/dependencies.d/services /etc/s6-overlay/s6-rc.d/share-homeassistant/dependencies.d/post-tailscaled
 fi
 
+# Log error about invalid certificate service configuration (can't be checked by the UI)
+if (bashio::config.has_value "lets_encrypt_certfile" && ! bashio::config.has_value "lets_encrypt_keyfile") ||
+  (! bashio::config.has_value "lets_encrypt_certfile" && bashio::config.has_value "lets_encrypt_keyfile");
+then
+  log-error-with-banner \
+    "Both 'lets_encrypt' options ('lets_encrypt_certfile' and 'lets_encrypt_keyfile')" \
+    "has to be specified or omitted together."
+fi
+
 # MagicDNS related service dependencies:
 #
 #   user

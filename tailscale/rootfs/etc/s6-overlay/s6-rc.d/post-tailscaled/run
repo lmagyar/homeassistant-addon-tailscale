@@ -256,15 +256,6 @@ then
   done
 fi
 
-# Warn about invalid certificate service configuration (can't be checked by the UI)
-if (bashio::config.has_value "lets_encrypt_certfile" && ! bashio::config.has_value "lets_encrypt_keyfile") ||
-  (! bashio::config.has_value "lets_encrypt_certfile" && bashio::config.has_value "lets_encrypt_keyfile");
-then
-  log-error-with-banner \
-    "Both 'lets_encrypt' options ('lets_encrypt_certfile' and 'lets_encrypt_keyfile')" \
-    "has to be specified or omitted together."
-fi
-
 # Notify about userspace networking
 if bashio::config.true "userspace_networking"; then
   bashio::log.notice \
