@@ -736,19 +736,6 @@ that you always have to use the fully qualified domain name instead of only the
 device name, i.e. `ping some-tailnet-device.tail1234.ts.net` works, but `ping
 some-tailnet-device` does not work.
 
-## Healthcheck
-
-Tailscale is quite resilient and can recover from nearly any network change. In
-case it fails to recover, the app's health is set unhealthy. The app's
-health is checked by Home Assistant in each 30s, and if it reports itself 3
-times unhealthy in a row, the app will be restarted.
-
-The app's health is set unhealthy:
-
-- Once it was online and gets offline for longer than 5 minutes.
-
-- After a (re)start can't get online for longer than 1 hour.
-
 ## Support
 
 Got questions?
