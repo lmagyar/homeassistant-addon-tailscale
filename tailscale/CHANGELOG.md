@@ -6,6 +6,7 @@
   - Recommend enabling the Watchdog option in docs ([@aaabramov](https://github.com/aaabramov))
   - Log warning when watchdog is disabled
   - Common log-formatter service for magicdns-ingress-ipv4-proxies and web services
+  - Refactor finish scripts
 
 ## 0.32.3.0 (forked)
 
