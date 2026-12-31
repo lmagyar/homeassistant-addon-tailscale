@@ -16,7 +16,7 @@ readonly to_repository="https://github.com/lmagyar/homeassistant-addon-tailscale
 # Default values for optional options
 # Options with default values defined in the "from" app can be missing, those defaults are automatically merged in
 # Tailscale: These default values are implemented in code before v0.28.0
-readonly from_defaults="$(jq -rcM <<"EOFROMDEFAULTS"
+from_defaults="$(jq -rcM <<"EOFROMDEFAULTS"
   {
     "accept_dns": true,
     "accept_routes": true,
@@ -35,6 +35,7 @@ readonly from_defaults="$(jq -rcM <<"EOFROMDEFAULTS"
   }
 EOFROMDEFAULTS
 )"
+readonly from_defaults
 
 # After this patch, the options can't contain invalid fields
 # Options with default values defined in the "to" app can be missing, those defaults are automatically merged in
@@ -77,7 +78,7 @@ bashio::cache.flush_all
 
 function wait_for_backup() {
   local uuid=${1}
-  local done
+  local "done"
   local errors
 
   while true
@@ -148,7 +149,7 @@ if bashio::var.true "${app_protected}"; then
   bashio::exit.nok
 fi
 
-if ! docker exec -i `docker ps -q -f name="^hassio_supervisor$"` /bin/bash -c "[[ -d '/data/apps/data' ]]"; then
+if ! docker exec -i "$(docker ps -q -f name="^hassio_supervisor$")" /bin/bash -c "[[ -d '/data/apps/data' ]]"; then
   bashio::exit.nok "Supervisor's internals have changed, can't find the '/data/apps/data' folder, raise an issue in the script's GitHub repository!"
 fi
 
@@ -307,6 +308,8 @@ if bashio::var.has_value "${from_patch}"; then
 fi
 
 # merge "to" user options (defaults are merged in by Supervisor)
+# Used by name
+# shellcheck disable=SC2034
 to_options=$(bashio::app.options "${to}")
 merged_options=$(merge_options merged_options to_options)
 
@@ -325,7 +328,7 @@ bashio::app.audio_output "${to}" "${from_audio_output}" | sed "/^$/d"
 
 bashio::log.info "Copying app internal data from ${from} (${from_name}) to ${to} (${to_name})..."
 
-if ! docker exec -i `docker ps -q -f name="^hassio_supervisor$"` /bin/bash -c " \
+if ! docker exec -i "$(docker ps -q -f name="^hassio_supervisor$")" /bin/bash -c " \
   ( [[ -d '/data/apps/data/$from' ]] || { echo 'The /data/apps/data/$from directory does not exist!'; false; } ) && \
   rm -rf /data/apps/data/$to && \
   mkdir -p /data/apps/data/$to && \

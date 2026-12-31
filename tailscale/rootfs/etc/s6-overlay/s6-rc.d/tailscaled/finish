@@ -26,7 +26,7 @@ function remove_dscp() {
   do
     IFS='|' read -r tailscaled_gid dscp <<< "${variables}"
     bashio::log.info "Removing DSCP setting for tailscaled (${ip_version})"
-    if ! ${cmd} -t mangle -D OUTPUT -m owner --gid-owner ${tailscaled_gid} -j DSCP --set-dscp ${dscp}; then
+    if ! ${cmd} -t mangle -D OUTPUT -m owner --gid-owner "${tailscaled_gid}" -j DSCP --set-dscp "${dscp}"; then
       bashio::log.warning "Removing DSCP setting is unsuccessful (${ip_version})"
     fi
   done
