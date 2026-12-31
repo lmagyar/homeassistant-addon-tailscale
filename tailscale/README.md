@@ -10,13 +10,14 @@ Zero config VPN for building secure networks.
 >
 > - Release pending changes from community app
 >   - Show timestamps in app logs by default
->   - Use a 5s startup healthcheck interval
 > - Release unmerged changes from community app
 >   - Make Tailscale SSH configurable
 >   - Make ha cli available in Tailscale SSH sessions (within bash shell with banner and completion)
 >   - Support Supervised installations
->   - Create persistent notification also (not just log warning) when key expiration or invalid networking DNS settings are detected
->   - Optionally copy Tailscale Serve's certificate files to /ssl folder
+>   - Create persistent notification also (not just log entries) when:
+>     - Key expiration is not disabled or watchdog is not enabled
+>     - Invalid networking DNS, exit node or service target settings are detected
+>   - Optionally copy Tailscale Serve's or Funnel's certificate files to /ssl folder
 >   - Make DSCP configurable on tailscaled's network traffic
 
 > ## One-click migration from the community app to this fork

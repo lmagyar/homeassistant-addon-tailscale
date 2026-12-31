@@ -7,6 +7,10 @@
   - Log warning when watchdog is disabled
   - Common log-formatter service for magicdns-ingress-ipv4-proxies and web services
   - Refactor finish scripts
+  - Update App base image to v22.0.1
+- Fork specific changes
+  - Drop build.yaml
+  - Drop home-assistant/builder
 
 ## 0.32.3.0 (forked)
 
