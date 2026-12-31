@@ -7,6 +7,7 @@ Zero config VPN for building secure networks.
 > This is a **fork** of the [community app][community_app]!
 
 > ## Changes compared to the community app
+>
 > - Release pending changes from community app
 >   - Show timestamps in app logs by default
 >   - Use a 5s startup healthcheck interval
@@ -19,11 +20,13 @@ Zero config VPN for building secure networks.
 >   - Make DSCP configurable on tailscaled's network traffic
 
 > ## One-click migration from the community app to this fork
+>
 > - Install the **Advanced SSH & Web Terminal** app and disable it's protection mode
 > - **Please create a complete system backup before executing this script!**
 > - From the cli execute: `curl -s -o /tmp/migrate_from_community_app https://raw.githubusercontent.com/lmagyar/homeassistant-addon-tailscale/refs/heads/main/scripts/migrate_from_community_app && bashio /tmp/migrate_from_community_app`
 >
 > **Note:**
+>
 > - This will install the forked version (if not already installed), backup and
 >   stop the community version, copy and update the configuration, and (this is
 >   the big thing) will also copy the internal state of the app, then start
@@ -36,9 +39,9 @@ Zero config VPN for building secure networks.
 >   app's container, those settings will be also migrated with the internal
 >   state.
 
-| <img width="75%" title="Migration log" src="https://github.com/lmagyar/homeassistant-addon-tailscale/raw/main/images/migration_log.png"> |
-| :---: |
-| _Migration log (from the community app to this fork)_ |
+| <img title="Migration log" src="https://github.com/lmagyar/homeassistant-addon-tailscale/raw/main/images/migration_log.png"> |
+| :--------------------------------------------------------------------------------------------------------------------------: |
+|                                    _Migration log (from the community app to this fork)_                                     |
 
 ![Warning][warning_stripe]
 

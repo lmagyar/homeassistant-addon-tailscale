@@ -5,6 +5,7 @@
 > This is a **fork** of the [community app][community_app]!
 
 > ## Changes compared to the community app
+>
 > - Release pending changes from community app
 >   - Show timestamps in app logs by default
 >   - Use a 5s startup healthcheck interval
@@ -244,6 +245,7 @@ If you want to minimize the traffic on your mobile internet by restricting the
 traffic to this DSCP value, you should also enable accessing the addresses below
 without this DSCP value (i.e. enable their usage for Home Assistant and other
 apps):
+
 - 162.159.200.1 (time.cloudflare.com)
 - 162.159.200.123 (time.cloudflare.com)
 - 1.1.1.1 (cloudflare dns)

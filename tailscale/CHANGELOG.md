@@ -88,7 +88,7 @@
   - Recalculate subnet protection on the reapply nm-dispatcher action also
   - Recalculate forward to host on nm-dispatcher actions
   - Clean up S6 service dependency graph
-  - Rename always_use_derp option to tweaks.always_use_derp - ***config is automatically updated***
+  - Rename always_use_derp option to tweaks.always_use_derp - **_config is automatically updated_**
   - Make force noise 443 option configurable
 - Fork specific changes
   - Update home-assistant/cli to v6
@@ -160,7 +160,8 @@ If anybody finds funnel is getting more stable due to this custom built TS clien
 
 ## 0.28.1.15 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Release pending changes from community app
   - Add support for advertising Tailscale Services ([@apfohl](https://github.com/apfohl))
 
@@ -169,6 +170,7 @@ If anybody finds funnel is getting more stable due to this custom built TS clien
     - Not imported: static text and file server, proxy protocol.
 
 Nonbreaking changes:
+
 - Release pending changes from community app
   - Properly handle failure during service startup
 - Fork specific changes
@@ -181,11 +183,13 @@ Nonbreaking changes:
 
 ## 0.28.1.13 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Release pending changes from community app
-  - Rename the `addons` and `addon_configs` Taildrive shares to `local_apps` and `app_configs` to match Home Assistant's app terminology - ***config is automatically updated***
+  - Rename the `addons` and `addon_configs` Taildrive shares to `local_apps` and `app_configs` to match Home Assistant's app terminology - **_config is automatically updated_**
 
 Nonbreaking changes:
+
 - Fix: Trigger on the Notify.SelfChange signal from he IPN message bus for MagicDNS reconfiguration (NetMap is not distributed in messages after v1.102).
 - Release unreleased changes from community app
   - Update tailscale/tailscale to v1.102.1
@@ -324,7 +328,7 @@ Changes:
 - Release pending changes from community app
   - Create persistent notification also (not just log warning) when key expiration is detected
   - Make advertise_connector, advertise_exit_node, advertise_routes, taildrop and userspace_networking options default disabled to align with stock Tailscale's platform-specific behavior
-  - Rename tags option to advertise_tags to align with stock Tailscale's naming convention - ***config is automatically updated***
+  - Rename tags option to advertise_tags to align with stock Tailscale's naming convention - **_config is automatically updated_**
 
 ## 0.26.1.9 (forked)
 
@@ -365,7 +369,7 @@ Changes:
 ## 0.26.1.3 (forked)
 
 - Release pending changes from community app
-  - ***CRITICAL*** Workaround for app base image and bashio bug that causes apps to crash when debug level logging is enabled
+  - **_CRITICAL_** Workaround for app base image and bashio bug that causes apps to crash when debug level logging is enabled
 
 ## 0.26.1.2 (forked)
 
@@ -410,13 +414,14 @@ Changes:
 
 ## 0.25.0.7 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Fix DNS documentation
 - Check DNS configuration
 
   Before upgrade :
   1. Check that under **Settings** -> **System** -> **Network** Tailscale's DNS is
-     ***not*** configured as DNS server.
+     **_not_** configured as DNS server.
   1. In the command line execute `ha dns options --servers dns://100.100.100.100`.
 
      **Note:** _This command replaces the existing DNS server list in Home
@@ -429,11 +434,12 @@ Changes:
   This is required for the Supervisor to not lose name resolution and network connectivity.
 
 Nonbreaking changes:
+
 - Release unreleased changes from community app
   - Update tailscale/tailscale to v1.86.0
   - Update App base image to v18.0.3 (Update Alpine base image to v3.22.0)
 - Release pending changes from community app:
-  - Merge proxy and funnel options into share_homeassistant, rename proxy_and_funnel_port to share_on_port - ***config is automatically updated***
+  - Merge proxy and funnel options into share_homeassistant, rename proxy_and_funnel_port to share_on_port - **_config is automatically updated_**
   - Make all config options mandatory, fill in the default values for previously optional config options
   - Add support for Taildrive (from PR [#509](https://github.com/hassio-addons/app-tailscale/pull/509) by [@ananthb](https://github.com/ananthb))
   - Make exit-node configurable
@@ -460,11 +466,13 @@ Nonbreaking changes:
 
 ## 0.25.0.3 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Remove healthcheck_offline_timeout and healthcheck_restart_timeout options, hardwire 5 minutes and 1 hour (because they are removed during review in the official app)
 - Remove forward_to_host option, always enabled from now on (because this is removed during review in the official app)
 
 Nonbreaking changes:
+
 - Release unreleased changes from community app
   - Update tailscale/tailscale to v1.82.5
   - Update App base image to v17.2.4
@@ -511,10 +519,12 @@ Nonbreaking changes:
 
 ## 0.23.2.1 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Rename healthcheck_timeout to healthcheck_offline_timeout
 
 Nonbreaking changes:
+
 - Experimental
   - Make HEALTHCHECK restart timeout configurable
 - Merge released changes from community app
@@ -560,10 +570,12 @@ Nonbreaking changes:
 
 ## 0.21.0.1 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Refactor UDP port into Network config option
 
 Nonbreaking changes:
+
 - Merge unreleased changes from community app
   - Update tailscale/tailscale to v1.72.1
   - Update App base image to v16.2.1
@@ -680,7 +692,7 @@ Nonbreaking changes:
 
 ## 0.14.0.1 (forked)
 
-***Note: Do not use the Tailscale web UI to modify `advertise_exit_node` and `advertise_routes` settings, the next restart of the app will overwrite those changes. Soon a locked read-only web UI option will be released by Tailscale to address this issue (see [#10999](https://github.com/tailscale/tailscale/pull/10999)).***
+**_Note: Do not use the Tailscale web UI to modify `advertise_exit_node` and `advertise_routes` settings, the next restart of the app will overwrite those changes. Soon a locked read-only web UI option will be released by Tailscale to address this issue (see [#10999](https://github.com/tailscale/tailscale/pull/10999))._**
 
 - Merge unreleased changes from community app
   - Fix kernel configuration access for Debian Supervised installations (fixes [#325](https://github.com/hassio-addons/app-tailscale/issues/325))
@@ -690,12 +702,15 @@ Nonbreaking changes:
 ## 0.14.0.0 (forked)
 
 This version is basically equivalent with the 0.14.0 community app version. Only remaining additional functionality:
+
 - Optionally copy Tailscale Proxy's certificate files to /ssl folder
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Configuring Tailscale Proxy and Funnel port from now on is done by the `proxy_and_funnel_port` app config option and not by the networking host port configuration section. This is the accepted and merged solution for this issue.
 
 Nonbreaking changes:
+
 - Merge released changes from original app
   - Increase wait time for Supervisor
   - Wait for HA to be available during startup
@@ -703,10 +718,12 @@ Nonbreaking changes:
 
 ## 0.13.1.7 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Remove: Advanced Tailscale Proxy and Funnel configuration - i.e. advanced_config option (after the app doesn't reset serve config, manual configuration will not interfere with it)
 
 Nonbreaking changes:
+
 - Merge funnel and proxy services into longrun serve service, drop internal serve config reset
 - Merge unreleased changes from original app
   - Update tailscale/tailscale to v1.56.1
@@ -721,10 +738,12 @@ Nonbreaking changes:
 
 ## 0.13.1.5 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Remove: Make auth-key configurable
 
 Nonbreaking changes:
+
 - Fix certificate copy on first startup
 - Merge unreleased changes from original app
   - Update tailscale/tailscale to v1.54.1
@@ -759,10 +778,12 @@ Nonbreaking changes:
 
 ## 0.13.0.1 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Drop support for armhf & i386, because this is dropped from the original app repo also
 
 Nonbreaking changes:
+
 - Bugfix: Test Home Assistant's HTTP reverse proxy configuration on app start _only when Home Assistant is running_
 - Merge changes from original app
   - Sync all details of the merged and unmerged PRs
@@ -770,7 +791,8 @@ Nonbreaking changes:
 
 ## 0.12.0.1 (forked)
 
-***BREAKING CHANGES:***
+**_BREAKING CHANGES:_**
+
 - Proxy and Funnel is disabled by default, because this got to be the default in the original app.
   **If you previously used the default settings, enable them explicitly before installing this update:**
   ```
@@ -779,6 +801,7 @@ Nonbreaking changes:
   ```
 
 Nonbreaking changes:
+
 - New: Make Tailscale Proxy and Funnel port configurable
 - New: Make auth-key configurable (inspired by [@laenbdarceq](https://github.com/laenbdarceq))
 - New: Optionally copy Tailscale Proxy's certificate files to /ssl folder
@@ -820,7 +843,7 @@ Nonbreaking changes:
 
 - Properly test Home Assistant's HTTP reverse proxy configuration (especially test `use_x_forwarded_for` settings)
 
-  ***IMPORTANT: Read proxy documentation before updating, this update can cause the app to not start, it can be a breaking change! If you don't use proxy functinality, disable it before installing this update!***
+  **_IMPORTANT: Read proxy documentation before updating, this update can cause the app to not start, it can be a breaking change! If you don't use proxy functinality, disable it before installing this update!_**
 
 ## 0.11.1.20 (forked)
 
@@ -1017,7 +1040,7 @@ _This version number is skipped, just to be in sync with the [Funnel version rep
 
 ## 0.7.0.8 (forked)
 
-***Breaking change***
+**_Breaking change_**
 
 - Enable Tailscale's Proxy feature
 - Revert explicit TLS certificate provisioning
