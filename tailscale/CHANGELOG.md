@@ -8,6 +8,7 @@
   - Common log-formatter service for magicdns-ingress-ipv4-proxies and web services
   - Refactor finish scripts
   - Update App base image to v22.0.1
+  - Remove temporary workaround for missing owner filter for tailscaled on ingress DNS proxy's inward OUTPUT chain (HA OS 19.0 is released)
 - Fork specific changes
   - Drop build.yaml
   - Drop home-assistant/builder
