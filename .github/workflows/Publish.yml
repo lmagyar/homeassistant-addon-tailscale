@@ -7,32 +7,320 @@ permissions:
   contents: read
 
 jobs:
-  publish:
-    name: Publish
+  information:
+    name: ℹ️ Gather app information
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      architectures: ${{ steps.information.outputs.architectures }}
+      build: ${{ steps.information.outputs.build }}
+      description: ${{ steps.information.outputs.description }}
+      environment: "stable"
+      name: ${{ steps.information.outputs.name }}
+      slug: ${{ steps.override.outputs.slug }}
+      target: ${{ steps.information.outputs.target }}
+      version: ${{ steps.information.outputs.version }}
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🚀 Run app information action
+        id: information
+        uses: frenck/action-addon-information@v1.4.3
+      - name: 🚀 Process possible slug override
+        id: override
+        env:
+          DETECTED_SLUG: ${{ steps.information.outputs.slug }}
+          INPUT_SLUG: ${{ inputs.slug }}
+        run: |
+          slug="${DETECTED_SLUG}"
+          if [[ -n "${INPUT_SLUG}" ]]; then
+            slug="${INPUT_SLUG}"
+          fi
+          echo "slug=${slug}" >> "$GITHUB_OUTPUT"
+
+  lint-app:
+    name: Lint App
+    needs:
+      - information
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🚀 Run App Lint
+        uses: frenck/action-app-linter@v3.0.0
+        with:
+          community: false
+          path: "./${{ needs.information.outputs.target }}"
+
+  lint-hadolint:
+    name: Hadolint
+    needs:
+      - information
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🚀 Run Hadolint
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: "./${{ needs.information.outputs.target }}/Dockerfile"
+          # Our Dockerfiles set Bash (or ash) as their shell, which Hadolint
+          # does not pick up. And a health check needs one for its "|| exit 1".
+          ignore: DL3025,SC3009,SC3010,SC3037,SC3040
+
+  lint-json:
+    name: JSON Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🚀 Run JQ
+        run: |
+          shopt -s globstar nullglob
+          for file in **/*.json; do
+            if ! jq '.' "$file" > /dev/null 2>&1; then
+              echo "::error file=${file}::Invalid JSON in ${file}"
+              jq '.' "$file"
+              exit 1
+            fi
+          done
+
+  lint-shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🔍 Find Bashio scripts
+        id: scripts
+        run: |
+          # Bashio scripts can have any name and are not recognised as shell by
+          # the action below, so look for them by their shebang.
+          names=$(
+            find . -type f -not -path "./.git/*" -exec awk '
+              FNR == 1 && /^#!.*with-contenv +(bashio|bash|sh)/ {
+                n = split(FILENAME, path, "/")
+                print path[n]
+              }
+              { nextfile }
+            ' {} + | sort --unique | tr "\n" " "
+          )
+          echo "names=${names}" >> "$GITHUB_OUTPUT"
+      - name: 🚀 Run Shellcheck
+        uses: ludeeus/action-shellcheck@2.0.0
+        with:
+          additional_files: run finish healthcheck ${{ steps.scripts.outputs.names }}
+          # renovate: datasource=github-releases depName=koalaman/shellcheck
+          version: v0.12.0
+        env:
+          SHELLCHECK_OPTS: -s bash
+
+  lint-yamllint:
+    name: YAMLLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🚀 Run YAMLLint
+        uses: frenck/action-yamllint@v1.5.0
+
+  lint-prettier:
+    name: Prettier
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🚀 Run Prettier
+        env:
+          # renovate: datasource=npm depName=prettier
+          PRETTIER_VERSION: 3.10.3
+        run: npx --yes "prettier@${PRETTIER_VERSION}" --check "**/*.{json,js,md,yaml,yml}"
+
+  lint-zizmor:
+    name: zizmor
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🚀 Run zizmor
+        uses: zizmorcore/zizmor-action@v0.10.0
+
+  deploy:
+    name: 👷 Build & Deploy ${{ matrix.architecture }}
     permissions:
       contents: read
       packages: write
-      id-token: write
+    needs:
+      - information
+      - lint-app
+      - lint-hadolint
+      - lint-json
+      - lint-prettier
+      - lint-shellcheck
+      - lint-yamllint
+      - lint-zizmor
+    runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 60
     strategy:
+      fail-fast: false
       matrix:
-        arch: ["aarch64", "amd64"]
+        architecture: ${{ fromJson(needs.information.outputs.architectures) }}
+    outputs:
+      aarch64: ${{ steps.digest.outputs.aarch64 }}
+      amd64: ${{ steps.digest.outputs.amd64 }}
     steps:
-    - name: Checkout the repository
-      uses: actions/checkout@v7
-      with:
-        persist-credentials: false
-    - name: Login to ghcr.io
-      uses: docker/login-action@v4.8.0
-      with:
-        registry: ghcr.io
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-    - name: Publish
-      uses: home-assistant/builder@2026.03.2
-      with:
-        args: |
-          --${{ matrix.arch }} \
-          --target tailscale \
-          --cosign \
-          --docker-hub ghcr.io/${{ github.actor }}
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🏗 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+      - name: ℹ️ Compose build flags
+        id: flags
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+          BUILD_FILE: ${{ needs.information.outputs.build }}
+        run: |
+          echo "date=$(date +"%Y-%m-%dT%H:%M:%SZ")" >> "$GITHUB_OUTPUT"
+
+          # The build file is deprecated. Without one, the base image is the
+          # default of the BUILD_FROM argument in the Dockerfile.
+          if [[ -n "${BUILD_FILE}" ]]; then
+            from=$(yq --no-colors eval ".build_from.${ARCHITECTURE}" "${BUILD_FILE}")
+            echo "from=${from}" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [[ "${ARCHITECTURE}" = "amd64" ]]; then
+            echo "platform=linux/amd64" >> "$GITHUB_OUTPUT"
+          elif [[ "${ARCHITECTURE}" = "aarch64" ]]; then
+            echo "platform=linux/arm64/v8" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error ::Could not determine platform for architecture ${ARCHITECTURE}"
+            exit 1
+          fi
+      - name: 🏗  Login to GitHub Container Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: 🚀 Build and push
+        id: build
+        uses: docker/build-push-action@v7.4.0
+        with:
+          # Pushed without a tag, as it only becomes usable as part of the
+          # multi-architecture image. So it shows as untagged on GitHub, but
+          # removing it breaks that image!
+          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }},push-by-digest=true,name-canonical=true,push=true,compression=zstd,compression-level=9,force-compression=true,oci-mediatypes=true
+          # zizmor: ignore[template-injection] - path input to action, not shell-executed
+          context: ${{ needs.information.outputs.target }}
+          file: ${{ needs.information.outputs.target }}/Dockerfile
+          cache-from: type=gha,scope=${{ matrix.architecture }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.architecture }}
+          platforms: ${{ steps.flags.outputs.platform }}
+          build-args: |
+            BUILD_ARCH=${{ matrix.architecture }}
+            BUILD_DATE=${{ steps.flags.outputs.date }}
+            BUILD_DESCRIPTION=${{ needs.information.outputs.description }}
+            ${{ steps.flags.outputs.from && format('BUILD_FROM={0}', steps.flags.outputs.from) }}
+            BUILD_NAME=${{ needs.information.outputs.name }}
+            BUILD_REF=${{ github.sha }}
+            BUILD_REPOSITORY=${{ github.repository }}
+            BUILD_VERSION=${{ needs.information.outputs.version }}
+      - name: ℹ️ Pass on the digest
+        id: digest
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "${ARCHITECTURE}=${DIGEST}" >> "$GITHUB_OUTPUT"
+
+  manifest:
+    name: 👷 Build & Push Multi Arch Manifest
+    permissions:
+      id-token: write # Proves to Cosign who is signing
+      packages: write
+    needs:
+      - information
+      - deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 🏗 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+      - name: 🏗  Login to GitHub Container Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: 🏗 Set up Cosign
+        uses: sigstore/cosign-installer@v4.1.4
+      - name: 🚀 Create, push and sign manifest
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }}
+          ENVIRONMENT: ${{ needs.information.outputs.environment }}
+          VERSION: ${{ needs.information.outputs.version }}
+          ARCHITECTURES: ${{ needs.information.outputs.architectures }}
+          DIGESTS: ${{ toJson(needs.deploy.outputs) }}
+        run: |
+          sources=()
+          for arch in $(jq -r '.[]' <<< "${ARCHITECTURES}"); do
+            if ! digest=$(jq -er --arg arch "${arch}" '.[$arch] // ""
+              | select(startswith("sha256:"))' <<< "${DIGESTS}"); then
+              echo "::error::There is no image for ${arch}"
+              exit 1
+            fi
+            sources+=("${IMAGE}@${digest}")
+          done
+
+          docker buildx imagetools create \
+            --metadata-file metadata.json \
+            --tag "${IMAGE}:${ENVIRONMENT}" \
+            --tag "${IMAGE}:${VERSION}" \
+            "${sources[@]}"
+
+          digest=$(jq -er '."containerimage.descriptor".digest' metadata.json)
+
+          # The signing services can have a hiccup, so give them a few tries.
+          # Verifying it as well means only signed images get announced.
+          for attempt in {1..5}; do
+            if cosign sign --yes "${IMAGE}@${digest}" \
+              && cosign verify "${IMAGE}@${digest}" \
+                --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+                --certificate-identity "${GITHUB_SERVER_URL}/${GITHUB_WORKFLOW_REF}" \
+                --certificate-github-workflow-repository "${GITHUB_REPOSITORY}";
+            then
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed, trying again..."
+            sleep $((2 ** attempt))
+          done
+          echo "::error::Could not sign ${IMAGE}@${digest}"
+          exit 1

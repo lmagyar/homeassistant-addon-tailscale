@@ -119,4 +119,4 @@ schema:
     always_use_derp: bool
     force_noise_443: bool
   userspace_networking: bool
-image: ghcr.io/lmagyar/{arch}-addon-tailscale
+image: ghcr.io/lmagyar/tailscale
