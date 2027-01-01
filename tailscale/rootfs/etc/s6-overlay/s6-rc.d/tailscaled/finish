@@ -2,13 +2,8 @@
 # shellcheck shell=bash
 # ==============================================================================
 # Home Assistant Community App: Tailscale
-# Take down the S6 supervision tree when Tailscale fails
+# Cleans up the tailscaled, and stops the app if the service crashed
 # ==============================================================================
-exit_code_container=$(</run/s6-linux-init-container-results/exitcode)
-readonly exit_code_container
-readonly exit_code_service="${1}"
-readonly exit_code_signal="${2}"
-readonly service="${3}"
 
 # Remove DSCP setting
 function remove_dscp() {
@@ -32,27 +27,8 @@ function remove_dscp() {
   done
 }
 
-bashio::log.info \
-  "Service ${service} exited with code ${exit_code_service}" \
-  "(by signal ${exit_code_signal})"
-
 remove_dscp "iptables" "IPv4" || true
 remove_dscp "ip6tables" "IPv6" || true
 
-if [[ "${exit_code_service}" -eq 256 ]]; then
-  if [[ "${exit_code_signal}" -ne 15 && "${exit_code_container}" -eq 0 ]]; then
-    echo "$((128 + exit_code_signal))" > /run/s6-linux-init-container-results/exitcode
-  fi
-  if [[ "${exit_code_signal}" -eq 15 ]]; then
-    exec /run/s6/basedir/bin/halt
-  fi
-elif [[ "${exit_code_service}" -ne 0 ]]; then
-  if [[ "${exit_code_container}" -eq 0 ]]; then
-    echo "${exit_code_service}" > /run/s6-linux-init-container-results/exitcode
-  fi
-  if ! bashio::fs.file_exists /run/s6_has_started; then
-    exit 125
-  else
-    exec /run/s6/basedir/bin/halt
-  fi
-fi
+# The rest is the same for every service
+exec /usr/libexec/s6-finish "$@"
