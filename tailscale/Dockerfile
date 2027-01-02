@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.0.1
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.1.1
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
@@ -40,10 +40,8 @@ COPY rootfs /
 HEALTHCHECK --start-period=30s --start-interval=5s --interval=30s \
     CMD healthcheck
 
-# Environment variables
-ENV \
-    S6_STAGE2_HOOK=/etc/s6-overlay/scripts/stage2_hook.sh \
-    LOG_FORMAT="{LEVEL}: {MESSAGE}"
+# S6 Overlay stage 2 hook
+ENV S6_STAGE2_HOOK=/etc/s6-overlay/scripts/stage2_hook.sh
 
 # Build arguments
 ARG BUILD_ARCH
