@@ -54,6 +54,7 @@ HEALTHCHECK --start-period=30s --start-interval=5s --interval=30s \
 
 # Environment variables
 ENV \
+    S6_VERBOSITY=2 \
     S6_STAGE2_HOOK=/etc/s6-overlay/scripts/stage2_hook.sh \
     LOG_FORMAT="{LEVEL}: {MESSAGE}"
 
